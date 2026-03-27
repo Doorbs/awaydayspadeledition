@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Away Days: Padel & Wellness Camp</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Chosen Palette: Mediterranean Warmth (Stone, Terracotta, Ocean Blue) -->
+    <!-- Application Structure Plan: The SPA uses a dashboard-style approach divided into three logical sections: 1. Executive Summary (high-level facts), 2. Financial Projections (interactive scenario modeling to understand viability), 3. The Experience (interactive itinerary to understand the product). This structure was chosen to allow stakeholders to quickly grasp the concept, immediately play with the financial levers, and then dive into the day-to-day value proposition. -->
+    <!-- Visualization & Content Choices: 
+         1. Expense Breakdown -> Goal: Inform -> Viz: Doughnut Chart (Chart.js) -> Interaction: Hover tooltips -> Justification: Best for showing part-to-whole relationships of fixed costs.
+         2. Profitability Analysis -> Goal: Compare/Change -> Viz: Bar Chart (Chart.js) -> Interaction: Scenario Toggle Buttons -> Justification: Allows user to instantly see the impact of pricing tiers on total revenue and net profit.
+         3. Itinerary -> Goal: Organize -> Viz: Interactive Tabbed Layout (HTML/JS) -> Interaction: Click to reveal day details -> Justification: Prevents text overload, making the 5-day schedule easy to digest.
+         Confirming NO SVG/Mermaid. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fdf8f6',
+                            100: '#f2e8e5',
+                            500: '#ea580c', // Terracotta orange
+                            600: '#c2410c',
+                            800: '#9a3412',
+                            900: '#1e293b', // Deep slate/navy
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #fdf8f6;
+            color: #1e293b;
+        }
+        
+        /* Required Chart Container Styling */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px; 
+            max-height: 350px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        /* Custom scrollbar for a cleaner look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+
+        .tab-active {
+            background-color: #ea580c;
+            color: white;
+            border-color: #ea580c;
+        }
+        .tab-inactive {
+            background-color: white;
+            color: #475569;
+            border-color: #e2e8f0;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-brand-500 selection:text-white">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center space-x-2">
+                    <span class="text-2xl">🎾</span>
+                    <span class="font-bold text-xl tracking-tight text-brand-900">AWAY DAYS</span>
+                </div>
+                <div class="flex items-center space-x-6">
+                    <a href="#overview" class="text-sm font-semibold text-gray-600 hover:text-brand-500 transition-colors">Overview</a>
+                    <a href="#financials" class="text-sm font-semibold text-gray-600 hover:text-brand-500 transition-colors">Financials</a>
+                    <a href="#itinerary" class="text-sm font-semibold text-gray-600 hover:text-brand-500 transition-colors">The Experience</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative bg-brand-900 text-white overflow-hidden py-20">
+        <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#ea580c 2px, transparent 2px); background-size: 30px 30px;"></div>
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+            <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight mb-4">
+                Padel & Wellness Camp <span class="text-brand-500">Business Plan</span>
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto mb-8 font-light">
+                An exclusive, high-energy 5-day getaway to Altea Hills, Spain. Combining elite-level coaching, competitive play, and a built-in social vacation.
+            </p>
+            <div class="flex flex-wrap justify-center gap-4">
+                <div class="bg-white/10 backdrop-blur-sm rounded-lg px-6 py-3 border border-white/20">
+                    <div class="text-sm text-gray-400 uppercase tracking-wider font-semibold">Duration</div>
+                    <div class="text-xl font-bold">5 Days / 4 Nights</div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm rounded-lg px-6 py-3 border border-white/20">
+                    <div class="text-sm text-gray-400 uppercase tracking-wider font-semibold">Capacity</div>
+                    <div class="text-xl font-bold">14 People Total</div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm rounded-lg px-6 py-3 border border-white/20">
+                    <div class="text-sm text-gray-400 uppercase tracking-wider font-semibold">Location</div>
+                    <div class="text-xl font-bold">Altea Hills, Spain</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-20">
+
+        <!-- SECTION 1: Overview -->
+        <section id="overview" class="scroll-mt-24">
+            <div class="text-center max-w-3xl mx-auto mb-10">
+                <h2 class="text-3xl font-bold text-brand-900 mb-4">Executive Summary</h2>
+                <p class="text-gray-600 leading-relaxed text-lg">
+                    This section outlines the core model of the "Away Days" concept. It is designed to demonstrate the low-overhead, high-value nature of the business. By leveraging existing assets (in-house coaching, off-site host accommodation) and group economics, the model achieves exceptional profit margins while delivering a premium user experience.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                    <div class="text-4xl mb-4">🎯</div>
+                    <h3 class="text-xl font-bold text-brand-900 mb-2">The Hook</h3>
+                    <p class="text-gray-600">Participants don't just train; they train to compete. The camp culminates in playing an authentic local Spanish padel tournament on Saturday.</p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                    <div class="text-4xl mb-4">🏡</div>
+                    <h3 class="text-xl font-bold text-brand-900 mb-2">The Basecamp</h3>
+                    <p class="text-gray-600">A luxury 6-bedroom villa in Altea Hills featuring 4 hot tubs, a sauna, an Argentine BBQ, and a games room for maximum recovery and bonding.</p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                    <div class="text-4xl mb-4">💰</div>
+                    <h3 class="text-xl font-bold text-brand-900 mb-2">The Economics</h3>
+                    <p class="text-gray-600">Revenue is driven by 12 paying guests, supplemented by an in-house "Honesty Bar" (100% markup). Hosts stay off-site to maximize villa capacity.</p>
+                </div>
+            </div>
+        </section>
+
+        <hr class="border-gray-200">
+
+        <!-- SECTION 2: Financials -->
+        <section id="financials" class="scroll-mt-24">
+            <div class="mb-10">
+                <h2 class="text-3xl font-bold text-brand-900 mb-4">Financial Projections & Scenarios</h2>
+                <p class="text-gray-600 leading-relaxed text-lg max-w-4xl">
+                    Explore the financial viability of the camp. The data below is interactive. Use the toggle buttons to select different pricing scenarios (Mates Rates, Standard, Premium) and observe how the ticket price impacts Gross Revenue, Net Profit, and Profit Margins. The expense breakdown remains fixed across all scenarios.
+                </p>
+            </div>
+
+            <!-- Dynamic KPI Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+                <div class="bg-white rounded-xl p-6 border-l-4 border-blue-500 shadow-sm">
+                    <div class="text-sm font-semibold text-gray-500 uppercase">Gross Revenue</div>
+                    <div class="text-3xl font-extrabold text-brand-900 mt-2" id="kpi-revenue">£9,517</div>
+                    <div class="text-sm text-gray-500 mt-1">Includes £517 Bar Revenue</div>
+                </div>
+                <div class="bg-white rounded-xl p-6 border-l-4 border-brand-500 shadow-sm">
+                    <div class="text-sm font-semibold text-gray-500 uppercase">Net Profit</div>
+                    <div class="text-3xl font-extrabold text-brand-900 mt-2" id="kpi-profit">£3,962</div>
+                    <div class="text-sm text-green-600 font-semibold mt-1">After all £5,555 expenses</div>
+                </div>
+                <div class="bg-white rounded-xl p-6 border-l-4 border-green-500 shadow-sm">
+                    <div class="text-sm font-semibold text-gray-500 uppercase">Profit Margin</div>
+                    <div class="text-3xl font-extrabold text-brand-900 mt-2" id="kpi-margin">42%</div>
+                    <div class="text-sm text-gray-500 mt-1">+ 2 Free Host Holidays</div>
+                </div>
+            </div>
+
+            <!-- Charts Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <!-- Expenses Chart -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col">
+                    <h3 class="text-lg font-bold text-brand-900 mb-1">Fixed Expenses Breakdown</h3>
+                    <p class="text-sm text-gray-500 mb-6">Total Cost of Goods Sold: £5,555</p>
+                    <div class="chart-container flex-grow flex items-center justify-center">
+                        <canvas id="expenseChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Scenario Modeling Chart -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-brand-900 mb-1">Profitability Simulator</h3>
+                            <p class="text-sm text-gray-500">Select a pricing strategy below:</p>
+                        </div>
+                        
+                        <!-- Interactive Toggles -->
+                        <div class="inline-flex bg-gray-100 rounded-lg p-1" role="group">
+                            <button onclick="updateScenario('mates')" id="btn-mates" class="px-3 py-1.5 text-sm font-medium rounded-md shadow bg-white text-brand-900 transition-all">
+                                MVP (£750)
+                            </button>
+                            <button onclick="updateScenario('standard')" id="btn-standard" class="px-3 py-1.5 text-sm font-medium rounded-md text-gray-500 hover:text-brand-900 transition-all">
+                                Std (£850)
+                            </button>
+                            <button onclick="updateScenario('premium')" id="btn-premium" class="px-3 py-1.5 text-sm font-medium rounded-md text-gray-500 hover:text-brand-900 transition-all">
+                                Pro (£895)
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container flex-grow">
+                        <canvas id="profitChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <hr class="border-gray-200">
+
+        <!-- SECTION 3: Itinerary -->
+        <section id="itinerary" class="scroll-mt-24 mb-20">
+            <div class="text-center max-w-3xl mx-auto mb-10">
+                <h2 class="text-3xl font-bold text-brand-900 mb-4">The Experience</h2>
+                <p class="text-gray-600 leading-relaxed text-lg">
+                    This interactive itinerary details the daily flow of the 5-day camp. Click through the days to see how the schedule balances intense padel coaching, active recovery (yoga/villa amenities), and social bonding, culminating in the Saturday tournament.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-md border border-gray-100 overflow-hidden">
+                <!-- Tabs Navigation -->
+                <div class="flex overflow-x-auto border-b border-gray-200 bg-gray-50" id="itinerary-tabs">
+                    <!-- Generated via JS -->
+                </div>
+
+                <!-- Tab Content Area -->
+                <div class="p-6 md:p-8" id="itinerary-content">
+                    <!-- Content injected via JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-brand-900 text-white py-12 border-t border-brand-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="text-3xl mb-4">🎾</div>
+            <h2 class="text-2xl font-bold mb-2">Ready to launch "Away Days"?</h2>
+            <p class="text-gray-400 mb-6">Financials indicate a highly profitable, scalable model.</p>
+            <p class="text-sm text-gray-500">Data derived from the Away Days P&L Business Plan.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // --- DATA STORE ---
+
+        // Expense Data (Total £5,555)
+        const expenseData = {
+            labels: ['Accommodation (Guest)', 'Padel Courts', 'Yoga Instructor', 'Tournament Entry', 'Local Transport', 'F&B Kitty', 'Bar Inventory', 'Contingency'],
+            values: [3017, 310, 69, 258, 517, 862, 258, 264],
+            colors: ['#0f172a', '#334155', '#ea580c', '#f97316', '#0284c7', '#38bdf8', '#10b981', '#cbd5e1']
+        };
+
+        // Scenario Data
+        const scenarios = {
+            'mates': {
+                name: 'Mates Rates (MVP)',
+                price: '£750',
+                revenue: 9517,
+                expenses: 5555,
+                profit: 3962,
+                margin: '42%'
+            },
+            'standard': {
+                name: 'Standard Package',
+                price: '£850',
+                revenue: 10717,
+                expenses: 5555,
+                profit: 5162,
+                margin: '48%'
+            },
+            'premium': {
+                name: 'Premium Package',
+                price: '£895',
+                revenue: 11257,
+                expenses: 5555,
+                profit: 5702,
+                margin: '51%'
+            }
+        };
+
+        // Itinerary Data
+        const itineraryData = [
+            {
+                id: 'day1',
+                title: 'Day 1: Wed',
+                headline: 'The Hot Drop (Training Day 1)',
+                icon: '🛬',
+                events: [
+                    { time: 'Morning', desc: 'Early flights into Alicante (ALC). Minibus transfer straight to the padel club. Hosts meet the group here.' },
+                    { time: '11:00 AM - 12:30 PM', desc: '<strong>Padel Session 1a (1.5 Hrs).</strong> Shake off the flight, assess levels, and intro drills.' },
+                    { time: '1:00 PM - 3:30 PM', desc: 'Transfer to Altea Hills villa. Guests check-in, grab lunch, and hit the pool. The Villa Bar officially opens.' },
+                    { time: '4:00 PM - 5:30 PM', desc: '<strong>Padel Session 1b (1.5 Hrs).</strong> Afternoon matchplay to test combinations.' },
+                    { time: '6:30 PM', desc: '<strong>Yoga Session 1 (Villa).</strong> Travel-recovery stretch on the terrace at sunset.' },
+                    { time: 'Evening', desc: 'Argentine BBQ at the villa. Welcome dinner and setting the tone. (Hosts depart for off-site accommodation).' }
+                ]
+            },
+            {
+                id: 'day2',
+                title: 'Day 2: Thu',
+                headline: 'The Grind (Training Day 2)',
+                icon: '🎾',
+                events: [
+                    { time: '10:00 AM - 12:00 PM', desc: '<strong>Padel Session 2a (2 Hrs).</strong> Technical masterclass (aggressive net play/set-pieces).' },
+                    { time: '12:00 PM - 4:00 PM', desc: 'Heavy recovery. Guests utilize the villa\'s 4 hot tubs, sauna, and pool.' },
+                    { time: '4:00 PM - 6:00 PM', desc: '<strong>Padel Session 2b (2 Hrs).</strong> High-intensity tactical drills and defensive strategies.' },
+                    { time: 'Evening', desc: 'Head into Altea town for local tapas and drinks.' }
+                ]
+            },
+            {
+                id: 'day3',
+                title: 'Day 3: Fri',
+                headline: 'Final Prep & Zen (Training Day 3)',
+                icon: '🧘',
+                events: [
+                    { time: '10:00 AM - 12:00 PM', desc: '<strong>Padel Session 3a (2 Hrs).</strong> Locking in partnerships and communication.' },
+                    { time: '12:00 PM - 4:00 PM', desc: 'Siesta, lunch, and downtime in the villa\'s games room/cinema.' },
+                    { time: '4:00 PM - 6:00 PM', desc: '<strong>Padel Session 3b (2 Hrs).</strong> The dress rehearsal. Competitive sets.' },
+                    { time: '6:45 PM', desc: '<strong>Yoga Session 2 (Beach).</strong> Restorative sunset stretch on a local pebble beach.' },
+                    { time: 'Evening', desc: '"Carb-loading" team dinner. Official draw and pairing announcements for the tournament.' }
+                ]
+            },
+            {
+                id: 'day4',
+                title: 'Day 4: Sat',
+                headline: 'Match Day & The Big Night Out',
+                icon: '🏆',
+                events: [
+                    { time: 'All Day', desc: '<strong>The "Away Days" Tournament.</strong> Put the coaching to the test in a local Spanish Padel tournament.' },
+                    { time: 'Late Afternoon', desc: 'Return to the villa for immediate hot tub and sauna recovery.' },
+                    { time: 'Evening', desc: '<strong>The "Away Days" Closing Ceremony.</strong> Celebratory dinner and awards (MVP, best shot).' },
+                    { time: 'Night', desc: 'The big final night out in Alicante or Benidorm.' }
+                ]
+            },
+            {
+                id: 'day5',
+                title: 'Day 5: Sun',
+                headline: 'Hangover & Departure',
+                icon: '☕',
+                events: [
+                    { time: 'Morning', desc: 'Hangovers, strong coffee, and packing bags.' },
+                    { time: '10:00 AM', desc: 'Villa check-out.' },
+                    { time: 'Afternoon', desc: 'Transfer back to Alicante Airport for flights home.' }
+                ]
+            }
+        ];
+
+        // --- CHART INSTANCES ---
+        let profitChartInstance = null;
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initExpenseChart();
+            initProfitChart();
+            renderItineraryTabs();
+            showDay('day1'); // Default to Day 1
+        });
+
+        // --- CHART RENDERING LOGIC ---
+
+        // 1. Expense Doughnut Chart
+        function initExpenseChart() {
+            const ctx = document.getElementById('expenseChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: expenseData.labels,
+                    datasets: [{
+                        data: expenseData.values,
+                        backgroundColor: expenseData.colors,
+                        borderWidth: 2,
+                        borderColor: '#ffffff',
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                boxWidth: 12,
+                                font: { family: 'Inter', size: 11 }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (label) { label += ': '; }
+                                    if (context.parsed !== null) {
+                                        label += new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 }).format(context.parsed);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 2. Profitability Bar Chart
+        function initProfitChart() {
+            const ctx = document.getElementById('profitChart').getContext('2d');
+            const initialData = scenarios['mates'];
+
+            profitChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Gross Revenue', 'Total Expenses', 'Net Profit'],
+                    datasets: [{
+                        label: 'Financials (£)',
+                        data: [initialData.revenue, initialData.expenses, initialData.profit],
+                        backgroundColor: [
+                            '#3b82f6', // Blue for Revenue
+                            '#ef4444', // Red for Expenses
+                            '#10b981'  // Green for Profit
+                        ],
+                        borderRadius: 6,
+                        borderSkipped: false,
+                        barPercentage: 0.6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 }).format(context.parsed.y);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: '#f1f5f9',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                font: { family: 'Inter' },
+                                callback: function(value) {
+                                    return '£' + (value / 1000) + 'k';
+                                }
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'Inter', weight: '600' } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- INTERACTION LOGIC ---
+
+        // Handle Scenario Toggle
+        function updateScenario(scenarioId) {
+            const data = scenarios[scenarioId];
+
+            // 1. Update Buttons Styling
+            const buttons = ['mates', 'standard', 'premium'];
+            buttons.forEach(id => {
+                const btn = document.getElementById(`btn-${id}`);
+                if (id === scenarioId) {
+                    btn.classList.add('bg-white', 'text-brand-900', 'shadow');
+                    btn.classList.remove('text-gray-500', 'hover:text-brand-900', 'bg-transparent');
+                } else {
+                    btn.classList.remove('bg-white', 'text-brand-900', 'shadow');
+                    btn.classList.add('text-gray-500', 'hover:text-brand-900', 'bg-transparent');
+                }
+            });
+
+            // 2. Update KPI Text
+            document.getElementById('kpi-revenue').innerText = `£${data.revenue.toLocaleString('en-GB')}`;
+            document.getElementById('kpi-profit').innerText = `£${data.profit.toLocaleString('en-GB')}`;
+            document.getElementById('kpi-margin').innerText = data.margin;
+
+            // 3. Update Chart Data
+            if (profitChartInstance) {
+                profitChartInstance.data.datasets[0].data = [data.revenue, data.expenses, data.profit];
+                profitChartInstance.update();
+            }
+        }
+
+        // Render Itinerary Tabs
+        function renderItineraryTabs() {
+            const tabsContainer = document.getElementById('itinerary-tabs');
+            let tabsHTML = '';
+            
+            itineraryData.forEach((day, index) => {
+                tabsHTML += `
+                    <button id="tab-${day.id}" onclick="showDay('${day.id}')" class="flex-1 py-4 px-6 text-center font-semibold text-sm transition-colors border-b-2 tab-inactive hover:bg-gray-100 whitespace-nowrap">
+                        <span class="text-xl block mb-1">${day.icon}</span>
+                        ${day.title}
+                    </button>
+                `;
+            });
+            tabsContainer.innerHTML = tabsHTML;
+        }
+
+        // Handle Day Selection
+        function showDay(dayId) {
+            // Update Tab Styling
+            itineraryData.forEach(day => {
+                const tab = document.getElementById(`tab-${day.id}`);
+                if (day.id === dayId) {
+                    tab.classList.remove('tab-inactive', 'hover:bg-gray-100');
+                    tab.classList.add('tab-active');
+                } else {
+                    tab.classList.remove('tab-active');
+                    tab.classList.add('tab-inactive', 'hover:bg-gray-100');
+                }
+            });
+
+            // Render Content
+            const dayData = itineraryData.find(d => d.id === dayId);
+            const contentContainer = document.getElementById('itinerary-content');
+            
+            let eventsHTML = dayData.events.map(event => `
+                <div class="flex flex-col md:flex-row gap-4 md:gap-8 items-start relative pb-8 group">
+                    <!-- Timeline line -->
+                    <div class="absolute left-[11px] top-8 bottom-0 w-0.5 bg-gray-200 group-last:hidden"></div>
+                    
+                    <div class="flex-shrink-0 w-32 md:w-48 pt-1 flex items-center gap-3">
+                        <div class="w-6 h-6 rounded-full bg-brand-100 border-4 border-white shadow-sm flex-shrink-0 z-10"></div>
+                        <span class="text-sm font-bold text-brand-500 whitespace-nowrap">${event.time}</span>
+                    </div>
+                    <div class="flex-grow bg-gray-50 rounded-xl p-5 border border-gray-100 shadow-sm relative z-10 w-full">
+                        <p class="text-gray-700 text-base leading-relaxed">${event.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            contentContainer.innerHTML = `
+                <div class="fade-in">
+                    <h3 class="text-2xl font-bold text-brand-900 mb-8 pb-4 border-b border-gray-100">
+                        ${dayData.icon} ${dayData.title}: <span class="text-gray-500 font-normal">${dayData.headline}</span>
+                    </h3>
+                    <div class="pl-2">
+                        ${eventsHTML}
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
